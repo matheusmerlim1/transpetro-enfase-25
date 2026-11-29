@@ -52,6 +52,8 @@ Depois de mexer em qualquer arquivo, regenere o bundle:
 node build.js
 ```
 
+E troque o `?v=...` dos links de CSS e JS no `index.html` (basta um valor novo, por exemplo a data). O GitHub Pages deixa o navegador guardar os arquivos por 10 minutos; sem trocar a versão, quem abrir o site logo depois de publicar pode receber o CSS ou o JS antigo.
+
 ## Como acrescentar questões
 
 Abra o `data/q-<assunto>.js` correspondente e acrescente um objeto dentro do `window.BANCO.push(...)`:

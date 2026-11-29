@@ -11,7 +11,7 @@ const saida = path.join(raiz, 'transpetro-enfase-25.bundle.html');
 const html = fs.readFileSync(path.join(raiz, 'index.html'), 'utf8');
 const css = fs.readFileSync(path.join(raiz, 'assets/style.css'), 'utf8');
 
-const srcs = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]);
+const srcs = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1].split('?')[0]);
 const js = srcs
   .map(s => '/* ===== ' + s + ' ===== */\n' + fs.readFileSync(path.join(raiz, s), 'utf8'))
   .join('\n');
