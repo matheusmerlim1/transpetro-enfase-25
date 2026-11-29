@@ -290,6 +290,18 @@ select{
 .navgrid button.flag{border-color:var(--accent);color:var(--accent)}
 .navgrid button.cur{outline:2px solid var(--accent);outline-offset:1px}
 
+/* ===== conferência do resultado ===== */
+.conf h3{margin-top:0}
+.conf-cont{display:flex;flex-wrap:wrap;gap:1rem;font-weight:600;margin:.2rem 0 .8rem}
+.conf-cont .c-ok{color:var(--ok)} .conf-cont .c-bad{color:var(--bad)} .conf-cont .c-br{color:var(--ink-3)}
+.conf-grid button.c-certa{background:var(--ok-wash);border-color:var(--ok);color:var(--ok);font-weight:600}
+.conf-grid button.c-errada{background:var(--bad-wash);border-color:var(--bad);color:var(--bad);font-weight:600}
+.conf-grid button.c-branco{border-style:dashed;color:var(--ink-3)}
+.conf-refazer{width:100%;max-width:420px}
+.conf-nota{font-size:.8rem;margin:.35rem 0 0}
+.conf-hist{font-family:var(--mono);font-size:.85rem;color:var(--ink-2);margin:.3rem 0 .6rem}
+.conf-lista .q{margin-bottom:1rem}
+
 /* ===== questão ===== */
 .q{
   background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
@@ -12566,7 +12578,7 @@ window.BANCO.push(
     $("#estudoAviso").textContent = "";
     if ($("#embaralhar").checked) pool = shuffle(pool);
     var qtd = Math.min(+$("#qtdSel").value, pool.length);
-    EST = { lista: pool.slice(0, qtd), i: 0, ac: 0, er: 0 };
+    EST = { lista: pool.slice(0, qtd), i: 0, ac: 0, er: 0, resp: {}, base: null };
     $("#estudoSetup").classList.add("hidden");
     $("#estudoRun").classList.remove("hidden");
     estudoShow();
@@ -12587,6 +12599,7 @@ window.BANCO.push(
     $$(".alt", root).forEach(function (b) {
       b.onclick = function () {
         var esc0 = +b.dataset.i;
+        EST.resp[q.id] = esc0;
         marcarGabarito(root, q, esc0);
         var ok = esc0 === q.correta;
         if (ok) EST.ac++; else EST.er++;
@@ -12605,25 +12618,124 @@ window.BANCO.push(
   function estudoBar() {
     var t = EST.lista.length;
     $("#estProg").style.width = pct(EST.i + (EST.ac + EST.er > EST.i ? 1 : 0), t) + "%";
-    $("#estCount").textContent = (EST.i + 1) + " de " + t;
+    $("#estCount").textContent = (EST.base ? "Refazendo erradas · " : "") + (EST.i + 1) + " de " + t;
     var f = EST.ac + EST.er;
     $("#estPlacar").textContent = f ? "✓ " + EST.ac + "  ✗ " + EST.er + "  (" + pct(EST.ac, f) + "%)" : "";
   }
   function estudoFim() {
-    var t = EST.ac + EST.er, p = pct(EST.ac, t);
     soltarCalculadora();
+    // numa rodada de refazer, as novas respostas substituem as antigas e a nota é recalculada
+    var lista = EST.lista, resp = EST.resp, notas = [];
+    if (EST.base) {
+      lista = EST.base.lista; resp = EST.base.resp; notas = EST.base.notas;
+      EST.lista.forEach(function (q) { resp[q.id] = EST.resp[q.id]; });
+    }
+    var t = lista.length, ac = contarAcertos(lista, resp), p = pct(ac, t);
+    notas = notas.concat([p]);
+
     $("#estudoQ").innerHTML =
       '<div class="card resulthead"><div class="resultscore">' + p + "%</div>" +
-      "<p>Você acertou <b>" + EST.ac + "</b> de <b>" + t + "</b> questões.</p>" +
+      "<p>Você acertou <b>" + ac + "</b> de <b>" + t + "</b> questões.</p>" +
+      historicoNotas(notas, "%") +
       '<div class="verdict ' + (p >= 50 ? "pass" : "fail") + '">' +
       (p >= 70 ? "Bom ritmo — mantenha" : p >= 50 ? "Acima da linha de corte, mas apertado" : "Abaixo do corte de 50% do edital") +
       "</div>" +
       '<div class="row center gap"><button class="btn primary" id="estOutra">Nova rodada</button>' +
-      '<button class="btn" id="estRev">Ir para a revisão</button></div></div>';
+      '<button class="btn" id="estRev">Ir para a revisão</button></div></div>' +
+      '<div id="estConf"></div>';
     $("#estOutra").onclick = function () { $("#sairEstudo").click(); };
     $("#estRev").onclick = function () { $("#sairEstudo").click(); go("revisao"); };
+    painelConferencia($("#estConf"), lista, resp, function (erradas) {
+      EST = { lista: erradas, i: 0, ac: 0, er: 0, resp: {}, base: { lista: lista, resp: resp, notas: notas } };
+      window.scrollTo(0, 0);
+      estudoShow();
+    });
     $("#estProg").style.width = "100%";
+    window.scrollTo(0, 0);
     renderHome();
+  }
+
+  /* ============================================================
+     CONFERÊNCIA DO RESULTADO (estudo e simulado)
+     ============================================================ */
+  function situacao(q, resp) {
+    var r = resp[q.id];
+    return r == null ? "branco" : r === q.correta ? "certa" : "errada";
+  }
+  function contarAcertos(lista, resp) {
+    return lista.filter(function (q) { return situacao(q, resp) === "certa"; }).length;
+  }
+  // "1ª tentativa 60% → refazendo 80% → 90%"
+  function historicoNotas(notas, suf) {
+    if (notas.length < 2) return "";
+    return '<p class="conf-hist">Evolução da nota: ' + notas.map(function (n, k) {
+      return (k === notas.length - 1 ? "<b>" : "") + n + suf + (k === notas.length - 1 ? "</b>" : "");
+    }).join(" → ") + "</p>";
+  }
+
+  // lista todas as questões da prova com certas/erradas e o botão de refazer as erradas
+  function painelConferencia(box, lista, resp, onRefazer) {
+    var cont = { certa: 0, errada: 0, branco: 0 };
+    lista.forEach(function (q) { cont[situacao(q, resp)]++; });
+    var refazer = lista.filter(function (q) { return situacao(q, resp) !== "certa"; });
+
+    var h = '<div class="card conf">';
+    h += "<h3>Questões da prova</h3>";
+    h += '<p class="conf-cont"><span class="c-ok">✓ ' + cont.certa + " certa" + (cont.certa === 1 ? "" : "s") + "</span>" +
+         '<span class="c-bad">✗ ' + cont.errada + " errada" + (cont.errada === 1 ? "" : "s") + "</span>" +
+         (cont.branco ? '<span class="c-br">— ' + cont.branco + " em branco</span>" : "") + "</p>";
+    h += '<div class="navgrid conf-grid">' + lista.map(function (q, i) {
+      var s = situacao(q, resp);
+      return '<button class="c-' + s + '" data-i="' + i + '" title="Questão ' + (i + 1) + " — " +
+        (s === "certa" ? "certa" : s === "errada" ? "errada" : "em branco") + '">' + (i + 1) + "</button>";
+    }).join("") + "</div>";
+    if (refazer.length) {
+      var um = refazer.length === 1;
+      h += '<button class="btn primary conf-refazer">' +
+           (um ? "Refazer a questão " + (cont.branco ? "não acertada" : "errada")
+               : "Refazer as " + refazer.length + " questões " + (cont.branco ? "erradas e em branco" : "erradas")) +
+           "</button>";
+      h += '<p class="muted conf-nota">A nota é recalculada com as novas respostas.</p>';
+    } else {
+      h += '<div class="verdict pass">Você acertou todas as questões.</div>';
+    }
+    h += '<div class="subnav conf-filtros">' +
+      '<button data-f="todas">Todas (' + lista.length + ")</button>" +
+      '<button data-f="errada">Erradas (' + cont.errada + ")</button>" +
+      '<button data-f="certa">Certas (' + cont.certa + ")</button>" +
+      (cont.branco ? '<button data-f="branco">Em branco (' + cont.branco + ")</button>" : "") +
+      "</div>";
+    h += '<div class="conf-lista"></div></div>';
+    box.innerHTML = h;
+
+    var listaBox = $(".conf-lista", box);
+    function mostrar(f) {
+      soltarCalculadora();
+      $$(".conf-filtros button", box).forEach(function (b) { b.classList.toggle("active", b.dataset.f === f); });
+      var idx = [];
+      lista.forEach(function (q, i) { if (f === "todas" || situacao(q, resp) === f) idx.push(i); });
+      listaBox.innerHTML = idx.length
+        ? idx.map(function (i) { return qHTML(lista[i], { numero: i + 1, total: lista.length }); }).join("")
+        : '<p class="muted">Nenhuma questão nesta lista.</p>';
+      $$(".q", listaBox).forEach(function (root, k) {
+        var q = lista[idx[k]];
+        root.dataset.n = idx[k];
+        ligarEstrela(root, q);
+        marcarGabarito(root, q, resp[q.id]);
+      });
+    }
+    $$(".conf-filtros button", box).forEach(function (b) { b.onclick = function () { mostrar(b.dataset.f); }; });
+    $$(".conf-grid button", box).forEach(function (b) {
+      b.onclick = function () {
+        var alvo = $('.q[data-n="' + b.dataset.i + '"]', listaBox);
+        if (!alvo) { mostrar("todas"); alvo = $('.q[data-n="' + b.dataset.i + '"]', listaBox); }
+        if (alvo && alvo.scrollIntoView) alvo.scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+    });
+    var rb = $(".conf-refazer", box);
+    if (rb) rb.onclick = function () { onRefazer(refazer); };
+    // abre já nas erradas, que é o que interessa revisar
+    mostrar(cont.errada ? "errada" : "todas");
   }
 
   /* ============================================================
@@ -12698,7 +12810,7 @@ window.BANCO.push(
     });
     var f = Object.keys(SIM.resp).length;
     $("#simProg").style.width = pct(f, SIM.lista.length) + "%";
-    $("#simCount").textContent = f + " de " + SIM.lista.length + " respondidas";
+    $("#simCount").textContent = (SIM.base ? "Refazendo erradas · " : "") + f + " de " + SIM.lista.length + " respondidas";
   }
 
   function simShow() {
@@ -12740,9 +12852,12 @@ window.BANCO.push(
   $("#simPrev").onclick = function () { if (SIM.i > 0) { SIM.i--; simShow(); } };
   $("#simNext").onclick = function () { if (SIM.i < SIM.lista.length - 1) { SIM.i++; simShow(); } };
   $("#sairSim").onclick = function () {
-    if (confirm("Abandonar o simulado? As respostas serão perdidas.")) {
+    var refazendo = SIM && SIM.base;
+    if (confirm(refazendo ? "Parar de refazer? Volta ao resultado anterior, sem mudar a nota."
+                          : "Abandonar o simulado? As respostas serão perdidas.")) {
       clearInterval(simTimerId); SIM = null;
-      $("#simRun").classList.add("hidden"); $("#simSetup").classList.remove("hidden");
+      $("#simRun").classList.add("hidden");
+      $(refazendo ? "#simResult" : "#simSetup").classList.remove("hidden");
     }
   };
   $("#finalizarSim").onclick = function () {
@@ -12754,20 +12869,35 @@ window.BANCO.push(
 
   function simFim(porTempo) {
     clearInterval(simTimerId);
+    // questões em branco não entram nas estatísticas de acerto/erro
+    SIM.lista.forEach(function (q) {
+      if (SIM.resp[q.id] != null) registrar(q.id, SIM.resp[q.id] === q.correta);
+    });
+
+    // numa rodada de refazer, as novas respostas substituem as antigas e a nota é recalculada
+    // sobre a prova inteira
+    var lista = SIM.lista, resp = SIM.resp, notas = [];
+    if (SIM.base) {
+      lista = SIM.base.lista; resp = SIM.base.resp; notas = SIM.base.notas;
+      SIM.lista.forEach(function (q) {
+        if (SIM.resp[q.id] != null) resp[q.id] = SIM.resp[q.id];
+      });
+    }
+
     var blocos = { esp: { a: 0, t: 0 }, portugues: { a: 0, t: 0 }, ingles: { a: 0, t: 0 } };
     var porTema = {};
-    SIM.lista.forEach(function (q) {
-      var ok = SIM.resp[q.id] === q.correta;
+    lista.forEach(function (q) {
+      var ok = resp[q.id] === q.correta;
       var b = isEsp(q.tema) ? "esp" : q.tema;
       blocos[b].t++; if (ok) blocos[b].a++;
       porTema[q.tema] = porTema[q.tema] || { a: 0, t: 0 };
       porTema[q.tema].t++; if (ok) porTema[q.tema].a++;
-      // questões em branco não entram nas estatísticas de acerto/erro
-      if (SIM.resp[q.id] != null) registrar(q.id, ok);
     });
 
     var gerais = { a: blocos.portugues.a + blocos.ingles.a, t: blocos.portugues.t + blocos.ingles.t };
-    var totalA = blocos.esp.a + gerais.a, totalT = SIM.lista.length;
+    var totalA = blocos.esp.a + gerais.a, totalT = lista.length;
+    var primeira = !SIM.base;
+    notas = notas.concat([totalA + "/" + totalT]);
 
     var motivos = [];
     if (blocos.esp.t && pct(blocos.esp.a, blocos.esp.t) < 50) motivos.push("aproveitamento inferior a 50% em Conhecimentos Específicos");
@@ -12779,6 +12909,7 @@ window.BANCO.push(
     if (porTempo) h += '<p class="muted">Tempo esgotado — a prova foi encerrada automaticamente.</p>';
     h += '<div class="resultscore">' + totalA + "/" + totalT + "</div>";
     h += "<p>" + pct(totalA, totalT) + "% de aproveitamento geral</p>";
+    h += historicoNotas(notas, "");
     h += '<div class="verdict ' + (motivos.length ? "fail" : "pass") + '">' +
       (motivos.length ? "Eliminado — " + motivos.join("; ") : "Aprovado nos cortes do item 7.1.4.3") + "</div></div>";
 
@@ -12802,8 +12933,7 @@ window.BANCO.push(
       });
     h += "</table></div></div>";
 
-    h += '<div class="row center gap"><button class="btn primary" id="simNovo">Novo simulado</button>' +
-      '<button class="btn" id="simGab">Ver espelho com comentários</button></div>';
+    h += '<div class="row center gap"><button class="btn primary" id="simNovo">Novo simulado</button></div>';
     h += '<div id="simEspelho"></div>';
 
     $("#simRun").classList.add("hidden");
@@ -12811,21 +12941,27 @@ window.BANCO.push(
     $("#simResult").innerHTML = h;
     window.scrollTo(0, 0);
 
-    S.simulados.push({ data: Date.now(), acertos: totalA, total: totalT }); save();
+    // o histórico guarda a nota da primeira tentativa, que é a que vale como simulado
+    if (primeira) { S.simulados.push({ data: Date.now(), acertos: totalA, total: totalT }); save(); }
 
     $("#simNovo").onclick = function () {
       $("#simResult").classList.add("hidden"); $("#simSetup").classList.remove("hidden");
     };
-    $("#simGab").onclick = function () {
-      var box = $("#simEspelho");
-      if (box.innerHTML) { box.innerHTML = ""; return; }
-      box.innerHTML = SIM.lista.map(function (q, i) { return qHTML(q, { numero: i + 1, total: SIM.lista.length }); }).join("");
-      $$("#simEspelho .q").forEach(function (root, i) {
-        var q = SIM.lista[i];
-        ligarEstrela(root, q);
-        marcarGabarito(root, q, SIM.resp[q.id]);
-      });
-    };
+    painelConferencia($("#simEspelho"), lista, resp, function (erradas) {
+      SIM = {
+        lista: erradas, i: 0, resp: {}, flag: {},
+        restante: 0, comTimer: false, inicio: Date.now(),
+        base: { lista: lista, resp: resp, notas: notas }
+      };
+      soltarCalculadora();
+      $("#simResult").classList.add("hidden");
+      $("#simRun").classList.remove("hidden");
+      window.scrollTo(0, 0);
+      simNav(); simShow();
+      if (simTimerId) clearInterval(simTimerId);
+      simTimerId = setInterval(simTick, 1000);
+      simTick();
+    });
     renderHome();
   }
 

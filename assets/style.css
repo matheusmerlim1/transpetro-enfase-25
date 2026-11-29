@@ -288,6 +288,18 @@ select{
 .navgrid button.flag{border-color:var(--accent);color:var(--accent)}
 .navgrid button.cur{outline:2px solid var(--accent);outline-offset:1px}
 
+/* ===== conferência do resultado ===== */
+.conf h3{margin-top:0}
+.conf-cont{display:flex;flex-wrap:wrap;gap:1rem;font-weight:600;margin:.2rem 0 .8rem}
+.conf-cont .c-ok{color:var(--ok)} .conf-cont .c-bad{color:var(--bad)} .conf-cont .c-br{color:var(--ink-3)}
+.conf-grid button.c-certa{background:var(--ok-wash);border-color:var(--ok);color:var(--ok);font-weight:600}
+.conf-grid button.c-errada{background:var(--bad-wash);border-color:var(--bad);color:var(--bad);font-weight:600}
+.conf-grid button.c-branco{border-style:dashed;color:var(--ink-3)}
+.conf-refazer{width:100%;max-width:420px}
+.conf-nota{font-size:.8rem;margin:.35rem 0 0}
+.conf-hist{font-family:var(--mono);font-size:.85rem;color:var(--ink-2);margin:.3rem 0 .6rem}
+.conf-lista .q{margin-bottom:1rem}
+
 /* ===== questão ===== */
 .q{
   background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
