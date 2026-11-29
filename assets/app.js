@@ -935,11 +935,19 @@
      ============================================================ */
   function renderFormulario() {
     $("#formularioBox").innerHTML = FORMULARIO.map(function (sec, k) {
+      // no papel, a legenda que já apareceu nesta seção não se repete (classe fv-rep)
+      var vistas = {};
       return '<details class="fsec"' + (k === 0 ? " open" : "") + "><summary>" + esc(sec.titulo) + "</summary>" +
         '<div class="fbody">' + sec.itens.map(function (it) {
-          var v = (it.vars && it.vars.length)
-            ? '<ul class="fvars">' + it.vars.map(function (x) {
-                return "<li>" + fmt(x) + "</li>"; }).join("") + "</ul>"
+          var novas = 0;
+          var lis = (it.vars || []).map(function (x) {
+            var chave = String(x).trim(), rep = !!vistas[chave];
+            vistas[chave] = true;
+            if (!rep) novas++;
+            return "<li" + (rep ? ' class="fv-rep"' : "") + ">" + fmt(x) + "</li>";
+          });
+          var v = lis.length
+            ? '<ul class="fvars' + (novas ? "" : " fv-tudo-rep") + '">' + lis.join("") + "</ul>"
             : "";
           return '<div class="fitem"><div class="fname">' + fmt(it.nome) + "</div>" +
             renderFormula(it.formula) + v +

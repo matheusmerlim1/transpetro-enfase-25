@@ -537,7 +537,7 @@ table.res td.num{text-align:right;font-family:var(--mono);font-variant-numeric:t
    IMPRESSÃO — sai apenas o formulário, em preto sobre branco
    ============================================================ */
 @media print{
-  @page{ margin:9mm 9mm 10mm; }
+  @page{ margin:7mm 7mm 8mm; }
 
   .topbar,.foot,.naoimprimir,.subnav,.mainnav,.icon{display:none !important}
   .view{display:none !important}
@@ -576,10 +576,14 @@ table.res td.num{text-align:right;font-family:var(--mono);font-variant-numeric:t
   .fform .fl + .fl{border-left:0.8pt solid #bbb;padding-left:2mm;color:#222;font-size:8.2pt}
   .fform .fn{color:#555}
   /* legenda corrida, separada por "·", em vez de grade com muito branco */
-  .fvars{display:block;margin-top:0.4mm;line-height:1.3}
+  /* a lista leva o mesmo corpo das letras da legenda; senão cada linha herda a
+     altura do texto normal e sobra entrelinha */
+  .fvars{display:block;margin-top:0.4mm;font-size:6.8pt;line-height:1.35}
   .fvars li{display:inline;font-size:6.8pt;color:#333;padding:0;line-height:1.3}
   .fvars li::before{display:none}
-  .fvars li + li::before{content:" · ";display:inline;position:static;width:auto;height:auto;background:none;color:#999}
+  /* a legenda já mostrada antes na mesma seção não se repete no papel */
+  .fvars .fv-rep,.fvars.fv-tudo-rep{display:none}
+  .fvars li:not(.fv-rep) ~ li:not(.fv-rep)::before{content:" · ";display:inline;position:static;width:auto;height:auto;background:none;color:#999}
   .fitem .fobs{font-size:6.8pt;color:#444;margin-top:0.3mm;line-height:1.3}
 }
 
@@ -13047,11 +13051,19 @@ window.BANCO.push(
      ============================================================ */
   function renderFormulario() {
     $("#formularioBox").innerHTML = FORMULARIO.map(function (sec, k) {
+      // no papel, a legenda que já apareceu nesta seção não se repete (classe fv-rep)
+      var vistas = {};
       return '<details class="fsec"' + (k === 0 ? " open" : "") + "><summary>" + esc(sec.titulo) + "</summary>" +
         '<div class="fbody">' + sec.itens.map(function (it) {
-          var v = (it.vars && it.vars.length)
-            ? '<ul class="fvars">' + it.vars.map(function (x) {
-                return "<li>" + fmt(x) + "</li>"; }).join("") + "</ul>"
+          var novas = 0;
+          var lis = (it.vars || []).map(function (x) {
+            var chave = String(x).trim(), rep = !!vistas[chave];
+            vistas[chave] = true;
+            if (!rep) novas++;
+            return "<li" + (rep ? ' class="fv-rep"' : "") + ">" + fmt(x) + "</li>";
+          });
+          var v = lis.length
+            ? '<ul class="fvars' + (novas ? "" : " fv-tudo-rep") + '">' + lis.join("") + "</ul>"
             : "";
           return '<div class="fitem"><div class="fname">' + fmt(it.nome) + "</div>" +
             renderFormula(it.formula) + v +
