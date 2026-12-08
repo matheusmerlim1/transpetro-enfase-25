@@ -21,6 +21,7 @@ Há também o `transpetro-enfase-25.bundle.html`: a mesma página com tudo embut
 - **Figuras** — 28 desenhos vetoriais desenhados no próprio site (SVG embutido, sem arquivo externo). Aparecem no enunciado quando são dado do problema — viga com o carregamento, elemento de tensões, eixo sob flexão e torção — e no resumo do assunto quando são gráfico de referência, como círculo de Mohr, diagrama Fe-C, ciclos p-V e T-s, curva da bomba e transmissibilidade.
 - **Modo estudo** — filtra por assunto, dificuldade, questões nunca respondidas, questões erradas ou marcadas. Gabarito na hora.
 - **Simulado** — monta a prova real (50 específicas + 10 português + 10 inglês) em 4h30, com folha de navegação, marcação para revisão e relógio. No fim, aplica os três cortes eliminatórios do item 7.1.4.3 do edital e mostra o desempenho por bloco e por assunto.
+- **Prova 2026** — a prova oficial aplicada (Prova 53, Ênfase 25, Cesgranrio), com as 70 questões na ordem do caderno, gabarito oficial e resolução comentada. Dá para resolver a prova inteira ou só uma parte, com o gabarito a cada questão ou como no dia da prova (cronômetro e cortes do edital no final).
 - **Revisão** — duas abas: **Resumo da matéria** (síntese dos 20 assuntos, pontos que precisam estar decorados e 40 exemplos resolvidos) e **fila de erros** automática, de onde a questão sai após dois acertos seguidos.
 - **Formulário** — 268 fórmulas organizadas pelos 18 itens do edital, cada uma com o **significado e a unidade de todas as variáveis**. O botão *Imprimir / Salvar em PDF* gera uma versão limpa em preto sobre branco, com todas as seções abertas (no destino da impressão, escolha "Salvar como PDF").
 - **Calculadora** — nas 323 questões de conta há um botão **Calculadora** ao lado de *Resumo do assunto*, que encaixa a calculadora dentro da própria questão, logo abaixo das alternativas. Há também o painel flutuante, aberto pelo botão do canto ou pela tecla **K**, disponível nas abas de questão e no formulário. Não é modal: fica por cima da tela e pode ser arrastado, então dá para ler o enunciado enquanto se faz a conta. Aceita vírgula decimal e notação científica (`5,67e-8`), tem raiz, potência, trigonometria em graus ou radianos, π, a gravidade em `g`, porcentagem, `Ans` para reaproveitar o resultado anterior e histórico das últimas contas.
@@ -42,6 +43,8 @@ data/resumo.js                   resumo da matéria com exemplos resolvidos
 data/verbetes-*.js               resumos detalhados por assunto (abertos pelo botão da questão)
 data/figuras-*.js                desenhos SVG usados nas questões e nos resumos
 data/simbolos.js                 significado e unidade das variáveis, por assunto
+data/prova-2026.js               prova oficial de 2026: textos, questões, gabarito e comentários
+data/prova-2026-figs.js          figuras da prova recortadas do caderno (PNG embutido)
 build.js                         gera a versão de arquivo único
 transpetro-enfase-25.bundle.html versão de arquivo único (gerada por build.js)
 ```

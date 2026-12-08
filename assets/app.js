@@ -12,6 +12,10 @@
   var VERBETES = window.VERBETES || [];
   var FIGURAS = window.FIGURAS || {};
   var SIMBOLOS = window.SIMBOLOS || {};
+  // prova oficial de 2026: fica fora do BANCO para não misturar com as questões inéditas
+  var PROVA = window.PROVA || null;
+  var PROVA_FIGS = window.PROVA_FIGS || {};
+  var PQ = PROVA ? PROVA.questoes : [];
 
   /* ---------- legenda das variáveis de um resumo ----------
      Varre os símbolos das próprias fórmulas do verbete e devolve os que
@@ -62,10 +66,11 @@
         o.stats = o.stats || {};
         o.star = o.star || {};
         o.simulados = o.simulados || [];
+        o.provas = o.provas || [];
         return o;
       }
     } catch (e) {}
-    return { stats: {}, star: {}, simulados: [], theme: null };
+    return { stats: {}, star: {}, simulados: [], provas: [], theme: null };
   }
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
@@ -198,6 +203,7 @@
 
     if (v === "home") renderHome();
     if (v === "revisao") renderRevisao();
+    if (v === "prova") renderProva();
 
     // consultar o formulário no meio de uma questão e voltar
     // não deve fazer perder o lugar
@@ -281,10 +287,12 @@
   function qHTML(q, opts) {
     var h = '<article class="q" data-id="' + q.id + '">';
     h += '<div class="qhead"><div class="qtags">';
-    if (opts.numero) h += '<span class="tag">Questão ' + opts.numero + (opts.total ? "/" + opts.total : "") + "</span>";
+    // questão da prova oficial: vale o número do caderno, não a posição na rodada
+    if (q.prova) h += '<span class="tag prova">Prova 2026 · Questão ' + q.num + "</span>";
+    else if (opts.numero) h += '<span class="tag">Questão ' + opts.numero + (opts.total ? "/" + opts.total : "") + "</span>";
     h += '<span class="tag tema">' + esc(temaNome(q.tema)) + "</span>";
     if (q.subtema) h += '<span class="tag">' + esc(q.subtema) + "</span>";
-    h += '<span class="tag ' + q.nivel + '">' + ({ facil: "Fácil", medio: "Média", dificil: "Difícil" }[q.nivel] || q.nivel) + "</span>";
+    if (q.nivel) h += '<span class="tag ' + q.nivel + '">' + ({ facil: "Fácil", medio: "Média", dificil: "Difícil" }[q.nivel] || q.nivel) + "</span>";
     h += "</div>";
     h += '<div class="qacoes">';
     if (verbeteDe(q)) h += '<button class="btn tiny verbbtn" title="Abrir o resumo detalhado deste assunto">Resumo do assunto</button>';
@@ -293,9 +301,15 @@
     h += '<button class="starbtn' + (S.star[q.id] ? " on" : "") + '" title="Marcar para revisão">★</button>';
     h += "</div></div>";
 
+    if (q.textoBase) h += textoBaseHTML(q.textoBase);
     if (q.texto) h += '<p class="qtexto">' + fmtQ(q.texto) + "</p>";
     // o desenho vem entre o texto e a pergunta, como nas provas da banca
     if (q.figura) h += renderFigura(q.figura);
+    if (q.img && PROVA_FIGS[q.img]) {
+      h += '<figure class="qfig qfig-img"><img src="' + PROVA_FIGS[q.img] +
+        '" alt="Figura da questão ' + q.num + ' do caderno de prova"></figure>';
+    }
+    if (q.texto2) h += '<p class="qtexto">' + fmtQ(q.texto2) + "</p>";
     if (q.dados) h += renderDados(q.dados);
     h += '<p class="qpergunta">' + fmtQ(q.enunciado) + "</p>";
 
@@ -307,6 +321,16 @@
     h += '<div class="fbslot"></div>';
     h += "</article>";
     return h;
+  }
+
+  // texto de leitura da prova (Português e Inglês): recolhido, abre com um clique
+  function textoBaseHTML(chave) {
+    var t = PROVA && PROVA.textos[chave];
+    if (!t) return "";
+    return '<details class="ptexto"><summary>Texto da questão: <b>' + esc(t.titulo) + "</b></summary>" +
+      '<div class="ptexto-corpo">' + t.paragrafos.map(function (p, i) {
+        return '<p><span class="ptexto-n">' + (i + 1) + "</span>" + esc(p) + "</p>";
+      }).join("") + '<p class="ptexto-fonte">' + esc(t.fonte) + "</p></div></details>";
   }
 
   function marcarGabarito(root, q, escolha) {
@@ -379,10 +403,19 @@
   function renderHome() {
     // contagem regressiva
     var dias = Math.ceil((DATA_PROVA - new Date()) / 86400000);
-    $("#countdown").innerHTML =
-      '<span class="d">' + (dias > 0 ? dias : 0) + "</span>" +
-      '<span class="lbl">dias para a prova</span>' +
-      '<div class="date">06/12/2026 · 4h30<br><span class="muted">70 questões · 50 específicas</span></div>';
+    if (dias <= 0 && PROVA) {
+      // depois do dia da prova, o cartão passa a levar à prova aplicada
+      $("#countdown").innerHTML =
+        '<span class="lbl">Prova aplicada</span>' +
+        '<div class="date">06/12/2026 · Prova 53<br><span class="muted">70 questões · gabarito oficial</span></div>' +
+        '<button class="btn primary" id="cdProva">Resolver a prova</button>';
+      $("#cdProva").onclick = function () { go("prova"); };
+    } else {
+      $("#countdown").innerHTML =
+        '<span class="d">' + (dias > 0 ? dias : 0) + "</span>" +
+        '<span class="lbl">dias para a prova</span>' +
+        '<div class="date">06/12/2026 · 4h30<br><span class="muted">70 questões · 50 específicas</span></div>';
+    }
 
     var feitas = 0, ac = 0, er = 0, rev = 0;
     Object.keys(S.stats).forEach(function (k) {
@@ -426,7 +459,7 @@
 
   $("#resetBtn").onclick = function () {
     if (confirm("Apagar todo o seu progresso gravado neste navegador?")) {
-      S = { stats: {}, star: {}, simulados: [], theme: S.theme };
+      S = { stats: {}, star: {}, simulados: [], provas: [], theme: S.theme };
       save(); renderHome();
     }
   };
@@ -478,9 +511,11 @@
     estudoShow();
   };
   $("#sairEstudo").onclick = function () {
+    var daProva = EST && EST.prova;
     $("#estudoRun").classList.add("hidden");
     $("#estudoSetup").classList.remove("hidden");
     renderTemaChecks();
+    if (daProva) go("prova");
   };
 
   function estudoShow() {
@@ -526,6 +561,7 @@
     }
     var t = lista.length, ac = contarAcertos(lista, resp), p = pct(ac, t);
     notas = notas.concat([p]);
+    if (EST.prova && !EST.base) guardarTentativa("comentada", lista, resp);
 
     $("#estudoQ").innerHTML =
       '<div class="card resulthead"><div class="resultscore">' + p + "%</div>" +
@@ -534,13 +570,13 @@
       '<div class="verdict ' + (p >= 50 ? "pass" : "fail") + '">' +
       (p >= 70 ? "Bom ritmo — mantenha" : p >= 50 ? "Acima da linha de corte, mas apertado" : "Abaixo do corte de 50% do edital") +
       "</div>" +
-      '<div class="row center gap"><button class="btn primary" id="estOutra">Nova rodada</button>' +
+      '<div class="row center gap"><button class="btn primary" id="estOutra">' + (EST.prova ? "Voltar à prova" : "Nova rodada") + "</button>" +
       '<button class="btn" id="estRev">Ir para a revisão</button></div></div>' +
       '<div id="estConf"></div>';
     $("#estOutra").onclick = function () { $("#sairEstudo").click(); };
     $("#estRev").onclick = function () { $("#sairEstudo").click(); go("revisao"); };
     painelConferencia($("#estConf"), lista, resp, function (erradas) {
-      EST = { lista: erradas, i: 0, ac: 0, er: 0, resp: {}, base: { lista: lista, resp: resp, notas: notas } };
+      EST = { lista: erradas, i: 0, ac: 0, er: 0, resp: {}, prova: EST.prova, base: { lista: lista, resp: resp, notas: notas } };
       window.scrollTo(0, 0);
       estudoShow();
     });
@@ -580,8 +616,9 @@
          (cont.branco ? '<span class="c-br">— ' + cont.branco + " em branco</span>" : "") + "</p>";
     h += '<div class="navgrid conf-grid">' + lista.map(function (q, i) {
       var s = situacao(q, resp);
-      return '<button class="c-' + s + '" data-i="' + i + '" title="Questão ' + (i + 1) + " — " +
-        (s === "certa" ? "certa" : s === "errada" ? "errada" : "em branco") + '">' + (i + 1) + "</button>";
+      var n = q.num || i + 1;
+      return '<button class="c-' + s + '" data-i="' + i + '" title="Questão ' + n + " — " +
+        (s === "certa" ? "certa" : s === "errada" ? "errada" : "em branco") + '">' + n + "</button>";
     }).join("") + "</div>";
     if (refazer.length) {
       var um = refazer.length === 1;
@@ -666,9 +703,13 @@
   $("#startSim").onclick = function () {
     var m = montarSimulado($("#simModelo").value);
     if (m.lista.length < 5) { alert("Banco insuficiente para este modelo."); return; }
+    iniciarSimulado(m.lista, m.min, $("#simTimer").checked, false);
+  };
+
+  function iniciarSimulado(lista, min, comTimer, daProva) {
     SIM = {
-      lista: m.lista, i: 0, resp: {}, flag: {},
-      restante: m.min * 60, comTimer: $("#simTimer").checked, inicio: Date.now()
+      lista: lista, i: 0, resp: {}, flag: {}, prova: daProva,
+      restante: min * 60, comTimer: comTimer, inicio: Date.now()
     };
     $("#simSetup").classList.add("hidden");
     $("#simResult").classList.add("hidden");
@@ -677,7 +718,7 @@
     if (simTimerId) clearInterval(simTimerId);
     simTimerId = setInterval(simTick, 1000);
     simTick();
-  };
+  }
 
   function simTick() {
     if (!SIM) return;
@@ -697,7 +738,7 @@
       if (SIM.resp[q.id] != null) c += " done";
       if (SIM.flag[q.id]) c += " flag";
       if (i === SIM.i) c += " cur";
-      return '<button class="' + c.trim() + '" data-i="' + i + '">' + (i + 1) + "</button>";
+      return '<button class="' + c.trim() + '" data-i="' + i + '">' + (q.num || i + 1) + "</button>";
     }).join("");
     $$("#simNavGrid button").forEach(function (b) {
       b.onclick = function () { SIM.i = +b.dataset.i; simShow(); };
@@ -746,12 +787,14 @@
   $("#simPrev").onclick = function () { if (SIM.i > 0) { SIM.i--; simShow(); } };
   $("#simNext").onclick = function () { if (SIM.i < SIM.lista.length - 1) { SIM.i++; simShow(); } };
   $("#sairSim").onclick = function () {
-    var refazendo = SIM && SIM.base;
+    var refazendo = SIM && SIM.base, daProva = SIM && SIM.prova;
     if (confirm(refazendo ? "Parar de refazer? Volta ao resultado anterior, sem mudar a nota."
+                          : daProva ? "Abandonar a prova? As respostas serão perdidas."
                           : "Abandonar o simulado? As respostas serão perdidas.")) {
       clearInterval(simTimerId); SIM = null;
       $("#simRun").classList.add("hidden");
       $(refazendo ? "#simResult" : "#simSetup").classList.remove("hidden");
+      if (daProva && !refazendo) go("prova");
     }
   };
   $("#finalizarSim").onclick = function () {
@@ -827,7 +870,7 @@
       });
     h += "</table></div></div>";
 
-    h += '<div class="row center gap"><button class="btn primary" id="simNovo">Novo simulado</button></div>';
+    h += '<div class="row center gap"><button class="btn primary" id="simNovo">' + (SIM.prova ? "Voltar à prova" : "Novo simulado") + "</button></div>";
     h += '<div id="simEspelho"></div>';
 
     $("#simRun").classList.add("hidden");
@@ -836,14 +879,17 @@
     window.scrollTo(0, 0);
 
     // o histórico guarda a nota da primeira tentativa, que é a que vale como simulado
-    if (primeira) { S.simulados.push({ data: Date.now(), acertos: totalA, total: totalT }); save(); }
+    var daProva = SIM.prova;
+    if (primeira && daProva) guardarTentativa("cronometrada", lista, resp);
+    else if (primeira) { S.simulados.push({ data: Date.now(), acertos: totalA, total: totalT }); save(); }
 
     $("#simNovo").onclick = function () {
       $("#simResult").classList.add("hidden"); $("#simSetup").classList.remove("hidden");
+      if (daProva) go("prova");
     };
     painelConferencia($("#simEspelho"), lista, resp, function (erradas) {
       SIM = {
-        lista: erradas, i: 0, resp: {}, flag: {},
+        lista: erradas, i: 0, resp: {}, flag: {}, prova: daProva,
         restante: 0, comTimer: false, inicio: Date.now(),
         base: { lista: lista, resp: resp, notas: notas }
       };
@@ -863,7 +909,7 @@
      REVISÃO
      ============================================================ */
   function renderRevisao() {
-    var lista = BANCO.filter(function (q) {
+    var lista = BANCO.concat(PQ).filter(function (q) {
       var s = S.stats[q.id];
       return (s && s.rev) || S.star[q.id];
     });
@@ -997,6 +1043,84 @@
     }).join("");
 
     $("#editalBox").innerHTML = h;
+  }
+
+  /* ============================================================
+     PROVA OFICIAL 2026
+     Reaproveita os dois motores que já existem: o do modo estudo
+     (gabarito a cada questão) e o do simulado (cronômetro e
+     gabarito no final, com os cortes do edital).
+     ============================================================ */
+  var PARTES = {
+    completa: { nome: "Prova completa", de: 1, ate: 70, min: 270 },
+    esp:      { nome: "Conhecimentos Específicos", de: 21, ate: 70, min: 200 },
+    port:     { nome: "Língua Portuguesa", de: 1, ate: 10, min: 40 },
+    ing:      { nome: "Língua Inglesa", de: 11, ate: 20, min: 40 }
+  };
+
+  function questoesDaParte(chave) {
+    var p = PARTES[chave] || PARTES.completa;
+    return PQ.filter(function (q) { return q.num >= p.de && q.num <= p.ate; });
+  }
+
+  function guardarTentativa(modo, lista, resp) {
+    var esp = { a: 0, t: 0 };
+    lista.forEach(function (q) {
+      if (isEsp(q.tema)) { esp.t++; if (resp[q.id] === q.correta) esp.a++; }
+    });
+    S.provas.push({
+      data: Date.now(), modo: modo, acertos: contarAcertos(lista, resp), total: lista.length,
+      espA: esp.a, espT: esp.t
+    });
+    save();
+  }
+
+  function renderProva() {
+    if (!PROVA) return;
+    var hist = S.provas.slice(-6).reverse();
+    $("#provaHist").innerHTML = hist.length
+      ? '<div class="card"><h3>Suas tentativas</h3><div class="tablewrap"><table class="res">' +
+        '<tr><th>Data</th><th>Modo</th><th class="num">Acertos</th><th class="num">Específicas</th></tr>' +
+        hist.map(function (t) {
+          var d = new Date(t.data);
+          return "<tr><td>" + d.toLocaleDateString("pt-BR") + " " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) +
+            "</td><td>" + (t.modo === "cronometrada" ? "Como no dia da prova" : "Comentada") +
+            '</td><td class="num">' + t.acertos + "/" + t.total + " (" + pct(t.acertos, t.total) + "%)" +
+            '</td><td class="num">' + (t.espT ? t.espA + "/" + t.espT : "–") + "</td></tr>";
+        }).join("") + "</table></div></div>"
+      : "";
+  }
+
+  function renderGabaritoOficial() {
+    var box = $("#provaGabarito");
+    if (!box || !PROVA) return;
+    box.innerHTML = '<div class="gabgrid">' + PQ.map(function (q) {
+      return '<span><b>' + q.num + "</b>" + LETRAS[q.correta] + "</span>";
+    }).join("") + "</div>";
+  }
+
+  function iniciarProvaComentada() {
+    var lista = questoesDaParte($("#provaParte").value);
+    EST = { lista: lista, i: 0, ac: 0, er: 0, resp: {}, base: null, prova: true };
+    go("estudo");
+    $("#estudoSetup").classList.add("hidden");
+    $("#estudoRun").classList.remove("hidden");
+    estudoShow();
+  }
+
+  function iniciarProvaCronometrada() {
+    var chave = $("#provaParte").value;
+    go("simulado");
+    iniciarSimulado(questoesDaParte(chave), (PARTES[chave] || PARTES.completa).min, $("#provaTimer").checked, true);
+  }
+
+  if (PROVA && $("#view-prova")) {
+    $("#provaComentada").onclick = iniciarProvaComentada;
+    $("#provaCronometrada").onclick = iniciarProvaCronometrada;
+    renderGabaritoOficial();
+  } else {
+    // sem o arquivo da prova, o botão da barra não leva a lugar nenhum
+    $$('[data-view="prova"], [data-goto="prova"]').forEach(function (b) { b.classList.add("hidden"); });
   }
 
   /* ---------- boot ---------- */

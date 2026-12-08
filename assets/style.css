@@ -849,3 +849,37 @@ body.com-modal #mr-portfolio-btn{display:none !important}
   .vp-vars{grid-template-columns:1fr;gap:0}
   .vp-vars dt{text-align:left;margin-top:.4rem}
 }
+
+/* ===== prova oficial 2026 ===== */
+.tag.prova{color:var(--accent);font-weight:600}
+.countdown #cdProva{margin-top:.8rem;width:100%}
+/* figura recortada do caderno: traço preto sobre branco, também no tema escuro */
+.qfig-img img{
+  display:block;max-width:100%;height:auto;margin:0 auto;
+  background:#fff;border-radius:6px;padding:.4rem;
+}
+.ptexto{
+  margin:0 0 .8rem;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);
+}
+.ptexto summary{cursor:pointer;padding:.55rem .8rem;color:var(--ink-2);font-size:.92rem}
+.ptexto summary b{color:var(--ink)}
+.ptexto[open] summary{border-bottom:1px solid var(--line)}
+.ptexto-corpo{padding:.6rem .9rem .8rem;max-height:60vh;overflow:auto}
+.ptexto-corpo p{margin:0 0 .6rem;max-width:72ch;line-height:1.55;color:var(--ink)}
+.ptexto-n{
+  display:inline-block;min-width:1.4rem;margin-right:.3rem;font-family:var(--mono);
+  font-size:.75rem;color:var(--ink-3);
+}
+.ptexto-fonte{font-size:.78rem;color:var(--ink-3) !important}
+.provabtns{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.9rem}
+.provabtns .btn{flex:1 1 260px}
+.gabgrid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:.3rem;
+  font-family:var(--mono);font-size:.85rem;margin-top:.6rem;
+}
+.gabgrid span{
+  display:flex;justify-content:space-between;padding:.25rem .45rem;
+  border:1px solid var(--line);border-radius:5px;
+}
+.gabgrid b{color:var(--ink-3);font-weight:500}
+@media print{ .ptexto-corpo{max-height:none} }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Transpetro Ênfase 25</title>
-<link rel="stylesheet" href="assets/style.css?v=20261129c">
+<link rel="stylesheet" href="assets/style.css?v=20261208a">
 </head>
 <body>
 
@@ -20,6 +20,7 @@
     <button data-view="home" class="active">Início</button>
     <button data-view="estudo">Estudo</button>
     <button data-view="simulado">Simulado</button>
+    <button data-view="prova">Prova 2026</button>
     <button data-view="revisao">Revisão</button>
     <button data-view="formulario">Formulário</button>
     <button data-view="edital">Edital</button>
@@ -42,6 +43,7 @@
         <div class="herobtns">
           <button class="btn primary" data-goto="estudo">Começar a estudar</button>
           <button class="btn" data-goto="simulado">Fazer um simulado</button>
+          <button class="btn" data-goto="prova">Resolver a prova oficial de 2026</button>
         </div>
       </div>
       <div class="countdown card" id="countdown"></div>
@@ -175,6 +177,47 @@
     <div id="simResult" class="hidden"></div>
   </section>
 
+  <!-- ================= PROVA OFICIAL 2026 ================= -->
+  <section id="view-prova" class="view">
+    <h1>Prova oficial de 2026</h1>
+    <p class="lead">A prova aplicada no concurso: <strong>Prova 53 — Ênfase 25: Engenharia Mecânica</strong>,
+    Processo Seletivo TRANSPETRO/PSP/TERRA/Nível Superior 2026.4 (Cesgranrio). As 70 questões na ordem do caderno,
+    com o <strong>gabarito oficial</strong> e a resolução comentada de cada uma.</p>
+
+    <div class="card">
+      <div class="optrow">
+        <label>O que resolver
+          <select id="provaParte">
+            <option value="completa">Prova completa — questões 1 a 70</option>
+            <option value="esp">Conhecimentos Específicos — questões 21 a 70</option>
+            <option value="port">Língua Portuguesa — questões 1 a 10</option>
+            <option value="ing">Língua Inglesa — questões 11 a 20</option>
+          </select>
+        </label>
+        <label class="chk"><input type="checkbox" id="provaTimer" checked> Cronômetro (4h30 na prova completa)</label>
+      </div>
+      <div class="provabtns">
+        <button class="btn primary" id="provaComentada">Resolver com o gabarito a cada questão</button>
+        <button class="btn" id="provaCronometrada">Fazer como no dia da prova</button>
+      </div>
+      <p class="muted">No primeiro modo, a resposta certa e o comentário aparecem logo depois de cada questão.
+      No segundo, o gabarito só sai no final, com a nota por bloco e os cortes de eliminação do edital.</p>
+    </div>
+
+    <div id="provaHist"></div>
+
+    <details class="fsec">
+      <summary>Gabarito oficial</summary>
+      <div class="fbody">
+        <p class="muted">Gabarito da Prova 53 publicado pela Fundação Cesgranrio.</p>
+        <div id="provaGabarito"></div>
+      </div>
+    </details>
+
+    <p class="muted">Enunciados transcritos do caderno de questões; figuras recortadas do próprio caderno.
+    Os comentários das resoluções são deste site, não da banca.</p>
+  </section>
+
   <!-- ================= REVISÃO ================= -->
   <section id="view-revisao" class="view">
     <h1>Revisão</h1>
@@ -248,55 +291,57 @@
   Conteúdo programático transcrito do Anexo IV do Edital nº 04 – TRANSPETRO/PSP/TERRA/NÍVEL SUPERIOR – 2026.4.</p>
 </footer>
 
-<script src="data/edital.js?v=20261129c"></script>
-<script src="data/formulario.js?v=20261129c"></script>
-<script src="data/resumo.js?v=20261129c"></script>
-<script src="data/verbetes-1.js?v=20261129c"></script>
-<script src="data/verbetes-2.js?v=20261129c"></script>
-<script src="data/verbetes-3.js?v=20261129c"></script>
-<script src="data/verbetes-4.js?v=20261129c"></script>
-<script src="data/verbetes-5.js?v=20261129c"></script>
-<script src="data/figuras-1.js?v=20261129c"></script>
-<script src="data/figuras-2.js?v=20261129c"></script>
-<script src="data/figuras-3.js?v=20261129c"></script>
-<script src="data/simbolos.js?v=20261129c"></script>
-<script src="data/q-termodinamica.js?v=20261129c"></script>
-<script src="data/q-mecflu.js?v=20261129c"></script>
-<script src="data/q-transcal.js?v=20261129c"></script>
-<script src="data/q-resmat.js?v=20261129c"></script>
-<script src="data/q-elemmaq.js?v=20261129c"></script>
-<script src="data/q-dinamica.js?v=20261129c"></script>
-<script src="data/q-vibracoes.js?v=20261129c"></script>
-<script src="data/q-maqfluxo.js?v=20261129c"></script>
-<script src="data/q-mci.js?v=20261129c"></script>
-<script src="data/q-ciclospot.js?v=20261129c"></script>
-<script src="data/q-corrosao.js?v=20261129c"></script>
-<script src="data/q-selmat.js?v=20261129c"></script>
-<script src="data/q-metalurgia.js?v=20261129c"></script>
-<script src="data/q-fabricacao.js?v=20261129c"></script>
-<script src="data/q-soldagem.js?v=20261129c"></script>
-<script src="data/q-estatistica.js?v=20261129c"></script>
-<script src="data/q-eletrotecnica.js?v=20261129c"></script>
-<script src="data/q-seguranca.js?v=20261129c"></script>
-<script src="data/q-dinamica-2.js?v=20261129c"></script>
-<script src="data/q-elemmaq-2.js?v=20261129c"></script>
-<script src="data/q-maqfluxo-2.js?v=20261129c"></script>
-<script src="data/q-mci-2.js?v=20261129c"></script>
-<script src="data/q-mecflu-2.js?v=20261129c"></script>
-<script src="data/q-resmat-2.js?v=20261129c"></script>
-<script src="data/q-termodinamica-2.js?v=20261129c"></script>
-<script src="data/q-transcal-2.js?v=20261129c"></script>
-<script src="data/q-vibracoes-2.js?v=20261129c"></script>
-<script src="data/q-soldagem-2.js?v=20261129c"></script>
-<script src="data/q-metalurgia-2.js?v=20261129c"></script>
-<script src="data/q-corrosao-2.js?v=20261129c"></script>
-<script src="data/q-maqfluxo-3.js?v=20261129c"></script>
-<script src="data/q-vibracoes-3.js?v=20261129c"></script>
-<script src="data/q-mci-3.js?v=20261129c"></script>
-<script src="data/q-portugues.js?v=20261129c"></script>
-<script src="data/q-ingles.js?v=20261129c"></script>
-<script src="assets/app.js?v=20261129c"></script>
-<script src="assets/calc.js?v=20261129c"></script>
+<script src="data/edital.js?v=20261208a"></script>
+<script src="data/formulario.js?v=20261208a"></script>
+<script src="data/resumo.js?v=20261208a"></script>
+<script src="data/verbetes-1.js?v=20261208a"></script>
+<script src="data/verbetes-2.js?v=20261208a"></script>
+<script src="data/verbetes-3.js?v=20261208a"></script>
+<script src="data/verbetes-4.js?v=20261208a"></script>
+<script src="data/verbetes-5.js?v=20261208a"></script>
+<script src="data/figuras-1.js?v=20261208a"></script>
+<script src="data/figuras-2.js?v=20261208a"></script>
+<script src="data/figuras-3.js?v=20261208a"></script>
+<script src="data/simbolos.js?v=20261208a"></script>
+<script src="data/q-termodinamica.js?v=20261208a"></script>
+<script src="data/q-mecflu.js?v=20261208a"></script>
+<script src="data/q-transcal.js?v=20261208a"></script>
+<script src="data/q-resmat.js?v=20261208a"></script>
+<script src="data/q-elemmaq.js?v=20261208a"></script>
+<script src="data/q-dinamica.js?v=20261208a"></script>
+<script src="data/q-vibracoes.js?v=20261208a"></script>
+<script src="data/q-maqfluxo.js?v=20261208a"></script>
+<script src="data/q-mci.js?v=20261208a"></script>
+<script src="data/q-ciclospot.js?v=20261208a"></script>
+<script src="data/q-corrosao.js?v=20261208a"></script>
+<script src="data/q-selmat.js?v=20261208a"></script>
+<script src="data/q-metalurgia.js?v=20261208a"></script>
+<script src="data/q-fabricacao.js?v=20261208a"></script>
+<script src="data/q-soldagem.js?v=20261208a"></script>
+<script src="data/q-estatistica.js?v=20261208a"></script>
+<script src="data/q-eletrotecnica.js?v=20261208a"></script>
+<script src="data/q-seguranca.js?v=20261208a"></script>
+<script src="data/q-dinamica-2.js?v=20261208a"></script>
+<script src="data/q-elemmaq-2.js?v=20261208a"></script>
+<script src="data/q-maqfluxo-2.js?v=20261208a"></script>
+<script src="data/q-mci-2.js?v=20261208a"></script>
+<script src="data/q-mecflu-2.js?v=20261208a"></script>
+<script src="data/q-resmat-2.js?v=20261208a"></script>
+<script src="data/q-termodinamica-2.js?v=20261208a"></script>
+<script src="data/q-transcal-2.js?v=20261208a"></script>
+<script src="data/q-vibracoes-2.js?v=20261208a"></script>
+<script src="data/q-soldagem-2.js?v=20261208a"></script>
+<script src="data/q-metalurgia-2.js?v=20261208a"></script>
+<script src="data/q-corrosao-2.js?v=20261208a"></script>
+<script src="data/q-maqfluxo-3.js?v=20261208a"></script>
+<script src="data/q-vibracoes-3.js?v=20261208a"></script>
+<script src="data/q-mci-3.js?v=20261208a"></script>
+<script src="data/q-portugues.js?v=20261208a"></script>
+<script src="data/q-ingles.js?v=20261208a"></script>
+<script src="data/prova-2026.js?v=20261208a"></script>
+<script src="data/prova-2026-figs.js?v=20261208a"></script>
+<script src="assets/app.js?v=20261208a"></script>
+<script src="assets/calc.js?v=20261208a"></script>
 <!-- === Botao de volta ao portfolio - cole antes de </body> === -->
 <a id="mr-portfolio-btn" href="https://matheusmerlim1.github.io/" target="_blank" rel="noopener"
    aria-label="Abrir o portf&oacute;lio de Matheus Raposo" title="Ver todos os meus projetos">
