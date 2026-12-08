@@ -24,12 +24,19 @@ const corpo = html.slice(html.indexOf('<header'), html.indexOf('</footer>') + '<
 // o botao de portfolio fica depois do </footer>, entao o corte acima nao o pega
 const botao = (html.match(/<!-- === Botao de volta ao portfolio[\s\S]*?<!-- === fim do botao === -->/) || [''])[0];
 
+const busca = 'Site de estudo para o concurso Transpetro 2026, Ênfase 25: Engenharia Mecânica, banca Cesgranrio. ' +
+  'Banco de questões de múltipla escolha com gabarito comentado, simulados cronometrados, a prova oficial de 2026 ' +
+  'para resolver, formulário e resumo da matéria. Funciona como um caderno de exercícios e simulador de prova.';
+
 const bundle =
+  '<!DOCTYPE html>\n<html lang="pt-BR">\n<head>\n<meta charset="utf-8">\n' +
+  '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
   '<title>' + titulo + '</title>\n' +
-  '<style>\n' + css + '\n</style>\n\n' +
+  '<meta name="claude:search" content="' + busca + '">\n' +
+  '<style>\n' + css + '\n</style>\n</head>\n<body>\n\n' +
   corpo + '\n\n' +
   botao + '\n\n' +
-  '<script>\n' + js + '\n<\/script>\n';
+  '<script>\n' + js + '\n<\/script>\n</body>\n</html>\n';
 
 fs.writeFileSync(saida, bundle, 'utf8');
 console.log('gerado ' + path.basename(saida) +
