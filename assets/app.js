@@ -542,6 +542,12 @@
         if (nx.scrollIntoView) nx.scrollIntoView({ behavior: "smooth", block: "center" });
       };
     });
+    // pular deixa a questão em branco: ela aparece na conferência e entra no "refazer"
+    var pl = document.createElement("button");
+    pl.className = "btn wide pular";
+    pl.textContent = EST.i + 1 >= EST.lista.length ? "Pular e ver resultado" : "Pular questão →";
+    pl.onclick = function () { EST.pul = (EST.pul || 0) + 1; EST.i++; estudoShow(); };
+    $(".fbslot", root).appendChild(pl);
     estudoBar();
   }
   function estudoBar() {
@@ -549,7 +555,8 @@
     $("#estProg").style.width = pct(EST.i + (EST.ac + EST.er > EST.i ? 1 : 0), t) + "%";
     $("#estCount").textContent = (EST.base ? "Refazendo erradas · " : "") + (EST.i + 1) + " de " + t;
     var f = EST.ac + EST.er;
-    $("#estPlacar").textContent = f ? "✓ " + EST.ac + "  ✗ " + EST.er + "  (" + pct(EST.ac, f) + "%)" : "";
+    $("#estPlacar").textContent = (f ? "✓ " + EST.ac + "  ✗ " + EST.er + "  (" + pct(EST.ac, f) + "%)" : "") +
+      (EST.pul ? (f ? "  " : "") + "↷ " + EST.pul + " pulada" + (EST.pul === 1 ? "" : "s") : "");
   }
   function estudoFim() {
     soltarCalculadora();

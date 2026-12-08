@@ -425,6 +425,8 @@ select{
 .calc .cn{font-family:var(--mono);color:var(--ink-3);white-space:pre-wrap}
 .calc .cl-gap{height:.45rem}
 .fbslot > .btn{margin-top:.9rem}
+.fbslot > .btn.pular{background:transparent;color:var(--ink-3);border-style:dashed}
+.fbslot > .btn.pular:hover{color:var(--ink)}
 
 /* ===== resultado ===== */
 .resulthead{text-align:center;padding:1.8rem 1rem}
@@ -13411,6 +13413,12 @@ window.PROVA_FIGS = {
         if (nx.scrollIntoView) nx.scrollIntoView({ behavior: "smooth", block: "center" });
       };
     });
+    // pular deixa a questão em branco: ela aparece na conferência e entra no "refazer"
+    var pl = document.createElement("button");
+    pl.className = "btn wide pular";
+    pl.textContent = EST.i + 1 >= EST.lista.length ? "Pular e ver resultado" : "Pular questão →";
+    pl.onclick = function () { EST.pul = (EST.pul || 0) + 1; EST.i++; estudoShow(); };
+    $(".fbslot", root).appendChild(pl);
     estudoBar();
   }
   function estudoBar() {
@@ -13418,7 +13426,8 @@ window.PROVA_FIGS = {
     $("#estProg").style.width = pct(EST.i + (EST.ac + EST.er > EST.i ? 1 : 0), t) + "%";
     $("#estCount").textContent = (EST.base ? "Refazendo erradas · " : "") + (EST.i + 1) + " de " + t;
     var f = EST.ac + EST.er;
-    $("#estPlacar").textContent = f ? "✓ " + EST.ac + "  ✗ " + EST.er + "  (" + pct(EST.ac, f) + "%)" : "";
+    $("#estPlacar").textContent = (f ? "✓ " + EST.ac + "  ✗ " + EST.er + "  (" + pct(EST.ac, f) + "%)" : "") +
+      (EST.pul ? (f ? "  " : "") + "↷ " + EST.pul + " pulada" + (EST.pul === 1 ? "" : "s") : "");
   }
   function estudoFim() {
     soltarCalculadora();

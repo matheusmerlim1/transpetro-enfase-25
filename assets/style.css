@@ -417,6 +417,8 @@ select{
 .calc .cn{font-family:var(--mono);color:var(--ink-3);white-space:pre-wrap}
 .calc .cl-gap{height:.45rem}
 .fbslot > .btn{margin-top:.9rem}
+.fbslot > .btn.pular{background:transparent;color:var(--ink-3);border-style:dashed}
+.fbslot > .btn.pular:hover{color:var(--ink)}
 
 /* ===== resultado ===== */
 .resulthead{text-align:center;padding:1.8rem 1rem}
